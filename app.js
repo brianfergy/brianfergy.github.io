@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import * as CANNON from './vendor/cannon-es.js';
-import * as MD from './models.js';
+import * as MD from './models.js?v=20261224';
 
 const $ = (id) => document.getElementById(id);
 const S = window.SITE || {};
