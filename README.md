@@ -19,3 +19,6 @@
 3. Click **Commit changes**. The site updates at https://brianfergy.github.io within a minute or two.
 
 The 3D pages need to be served from a website (GitHub Pages is fine). Double-clicking `index.html` on your computer won't load the 3D parts.
+
+## Updating
+After changing `content.js`, `app.js` or `models.js`, change the `?v=` number where they are loaded in `index.html` (and `models.js` in the top of `app.js`), so visitors get the new version right away.
