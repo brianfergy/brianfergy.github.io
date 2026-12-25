@@ -13,23 +13,25 @@
 /* Plan: Brian's CAD deck at night. Charcoal studio, soft blue, light weight titles; light "drawing paper" bands for drawings and parts. */
 :root{color-scheme:dark;--bg:#0d1015;--bg2:#141920;--ink:#e9edf2;--mute:#9aa5b3;--line:#262e39;--blue:#7fadf0;--paper:#f1f2f4;--pink:#14181f;--dblue:#2a5da8;--dmute:#5d6673;--gut:max(5vw,16px)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+html{font-size:clamp(100%,min(1vw,1.9vh),1.9em)} /* everything is sized in rem, so big monitors scale up */
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 1.0625rem/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:inherit}
 h1,h2,h3{font-weight:300;line-height:1.05;margin:0;letter-spacing:-.01em}
-h2{font-size:clamp(34px,5vw,58px)}
+h2{font-size:clamp(2.125rem,5vw,3.625rem)}
 h2 b,h1 b{font-weight:400;color:var(--blue)}
 .light h2 b{color:var(--dblue)}
-h3{font-size:21px;font-weight:500;line-height:1.25}
+h3{font-size:1.3125rem;font-weight:500;line-height:1.25}
 p{margin:0 0 1em;max-width:62ch}
-.meta{color:var(--mute);font-size:15px;margin:.6em 0 1.4em}
-.band{padding:clamp(64px,9vw,130px) var(--gut);position:relative}
-.wrap{max-width:1240px;margin:0 auto}
+.meta{color:var(--mute);font-size:0.9375rem;margin:.6em 0 1.4em}
+.band{padding:clamp(4rem,9vw,8.125rem) var(--gut);position:relative}
+.wrap{max-width:77.5rem;margin:0 auto}
 .light{background:var(--paper);color:var(--pink)}
 .light .meta,.light .cap{color:var(--dmute)}
-.cap{font-size:14px;color:var(--mute);margin-top:10px;line-height:1.45}
+.light .plate .cap{color:#aeb8c4}
+.cap{font-size:0.875rem;color:var(--mute);margin-top:0.625rem;line-height:1.45}
 button{font:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -39,43 +41,61 @@ button{font:inherit}
 <body>
 
 <style>
-.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:20px;padding:14px var(--gut);background:linear-gradient(#0d1015e6,#0d101500)}
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:1.25rem;padding:0.875rem var(--gut);background:#0d101500;transition:background .25s}
 .nav .mark{font-weight:500;text-decoration:none;white-space:nowrap;margin-right:auto;letter-spacing:.01em}
-.nav .links{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
-.nav .links a{text-decoration:none;color:var(--mute);font-size:15px;white-space:nowrap}
+.nav .links{display:flex;gap:1.375rem;overflow-x:auto;scrollbar-width:none}
+.nav .links a{text-decoration:none;color:#b9c3cf;font-size:0.9375rem;white-space:nowrap}
 .nav .links a:hover,.nav .links a.on{color:var(--ink)}
-.nav .cv{font-size:15px;font-weight:500;color:#0d1015;background:var(--blue);padding:8px 16px;border-radius:99px;text-decoration:none;white-space:nowrap}
-@media (max-width:1080px){.nav .links{display:none}}
+.nav .cv{font-size:0.9375rem;font-weight:500;color:#0d1015;background:var(--blue);padding:0.5rem 1rem;border-radius:99px;text-decoration:none;white-space:nowrap}
+.nav.solid,.nav.open{background:#0d1015ee;backdrop-filter:blur(10px)}
+.nav .menu{display:none;min-height:2.5rem;padding:0 1rem;border-radius:99px;border:1px solid #ffffff3a;background:transparent;color:var(--ink);font-size:.9375rem;cursor:pointer}
+@media (max-width:1080px){
+  .nav{gap:.6rem}
+  .nav .menu{display:block}
+  .nav .cv{order:2;min-height:2.5rem;display:flex;align-items:center}
+  .nav .menu{order:3}
+  .nav .links{display:none;position:absolute;top:100%;left:0;right:0;padding:.25rem var(--gut) 1rem;background:#0d1015fa;border-bottom:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:0 1.5rem;max-height:calc(100svh - 4rem);overflow:auto}
+  .nav.open .links{display:grid}
+  .nav .links a:first-child{border-top-color:transparent}
+  .nav .links a{padding:.75rem 0;font-size:1.0625rem;border-top:1px solid var(--line)}
+}
+@media (max-width:360px){.nav{gap:.4rem}.nav .cv,.nav .menu{padding:0 .7rem}}
 </style>
 <nav class="nav" aria-label="Sections">
   <a class="mark" href="#play">B. D. Ferguson</a>
-  <div class="links">
+  <div class="links" id="nav-links">
     <a href="#nes">NES controller</a><a href="#temple">LEGO temple</a><a href="#jolt">Nerf Jolt</a><a href="#drone">Drone</a><a href="#plane">RC plane</a><a href="#more">More work</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
   </div>
+  <button class="menu" type="button" id="menu" aria-expanded="false" aria-controls="nav-links">Menu</button>
   <a class="cv" id="nav-resume" href="https://docs.google.com/document/d/1eYZxa0PSRAmWLleFz4Qx0eoL1ji2gImmcFWtoRYGBm4/edit?usp=sharing" target="_blank" rel="noopener">Resume</a>
 </nav>
 
 <!-- ============ HERO: physics playground ============ -->
 <style>
-.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(120% 90% at 70% 20%,#1b222d 0%,#0d1015 60%)}
+.hero{position:relative;height:100svh;min-height:35rem;overflow:hidden;background:radial-gradient(120% 90% at 70% 20%,#1b222d 0%,#0d1015 60%)}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
 .hero canvas.grab{cursor:grabbing}
-.hero .copy{position:absolute;left:var(--gut);bottom:clamp(28px,7vh,80px);z-index:2;pointer-events:none;max-width:min(560px,90vw)}
-.hero h1{font-size:clamp(46px,8vw,104px);line-height:.98}
+.hero .copy{position:absolute;left:var(--gut);bottom:clamp(1.75rem,7vh,5rem);z-index:2;pointer-events:none;max-width:min(35rem,100vw - 2*var(--gut) - 12rem)}
+.hero h1{font-size:clamp(2.2rem,min(8vw,15vh),6.5rem);line-height:.98}
 .hero h1 span{display:block}
-.hero .who{margin:22px 0 4px;font-size:20px;font-weight:400}
-.hero .who+p{color:var(--mute);font-size:15px}
-.hero .hint{margin-top:18px;font-size:15px;color:var(--ink);background:#ffffff12;border:1px solid #ffffff1f;padding:8px 14px;border-radius:99px;display:inline-flex;gap:8px;align-items:center;backdrop-filter:blur(6px)}
-.hero .hint i{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block}
-.tools{position:absolute;right:var(--gut);bottom:clamp(28px,7vh,80px);z-index:3;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:min(420px,90vw)}
-.tools button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #ffffff2a;background:#0d1015b3;color:var(--ink);cursor:pointer;backdrop-filter:blur(6px);font-size:15px}
+.hero .who{margin:1.375rem 0 0.25rem;font-size:1.25rem;font-weight:400}
+.hero .who+p{color:var(--mute);font-size:0.9375rem}
+.hero .hint{margin-top:1.125rem;font-size:0.9375rem;color:var(--ink);background:#ffffff12;border:1px solid #ffffff1f;padding:0.5rem 0.875rem;border-radius:99px;display:inline-flex;gap:0.5rem;align-items:center;backdrop-filter:blur(6px)}
+.hero .hint i{width:0.5rem;height:0.5rem;border-radius:50%;background:var(--blue);display:inline-block}
+.tools{position:absolute;right:var(--gut);bottom:clamp(1.75rem,7vh,5rem);z-index:3;display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end;max-width:min(26.25rem,90vw)}
+.tools button{min-height:2.75rem;padding:0 1rem;border-radius:99px;border:1px solid #ffffff2a;background:#0d1015b3;color:var(--ink);cursor:pointer;backdrop-filter:blur(6px);font-size:0.9375rem}
 .tools button:hover{border-color:var(--blue)}
 .tools button[aria-pressed=true]{background:var(--blue);color:#0d1015;border-color:var(--blue)}
-.tip{position:absolute;z-index:4;pointer-events:none;font-size:14px;padding:5px 10px;border-radius:6px;background:#0d1015e6;border:1px solid var(--line);opacity:0;transition:opacity .15s;white-space:nowrap}
-.scrollcue{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;width:22px;height:36px;border:1.5px solid #ffffff55;border-radius:12px}
-.scrollcue::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--ink);animation:cue 1.8s infinite}
+.tip{position:absolute;z-index:4;pointer-events:none;font-size:0.875rem;padding:0.3125rem 0.625rem;border-radius:6px;background:#0d1015e6;border:1px solid var(--line);opacity:0;transition:opacity .15s;white-space:nowrap}
+.scrollcue{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);z-index:2;width:1.375rem;height:2.25rem;border:1.5px solid #ffffff55;border-radius:12px}
+.scrollcue::after{content:"";position:absolute;left:50%;top:0.4375rem;width:3px;height:0.4375rem;margin-left:-1.5px;border-radius:2px;background:var(--ink);animation:cue 1.8s infinite}
 @keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
-@media (max-width:760px){.hero .copy{bottom:auto;top:80px}.tools{left:var(--gut);right:var(--gut);justify-content:flex-start}.scrollcue{display:none}}
+@media (max-width:1000px){.tools{flex-direction:column;align-items:flex-end}}
+/* tall screens: text on top, models below it */
+@media (max-aspect-ratio:11/10){.hero .copy{bottom:auto;top:clamp(4.75rem,9vh,8rem);max-width:min(40rem,100vw - 2*var(--gut))}.hero h1{font-size:clamp(2rem,10.6vw,6.5rem)}.hero .who{margin-top:.9rem}.hero .hint{margin-top:.25rem;background:#20262fee}.tools{left:var(--gut);flex-direction:row;justify-content:flex-start;max-width:none;bottom:1.5rem}.scrollcue{display:none}}
+@media (max-width:480px){.tools{gap:.4rem}.tools button{padding:0 .55rem;font-size:.875rem;white-space:nowrap;flex:1 1 auto}}
+/* short screens, like a phone on its side */
+@media (max-height:520px) and (min-aspect-ratio:11/10){h2{font-size:1.9rem}.hero{min-height:0}.hero .copy{bottom:1.25rem}.hero h1{font-size:2.6rem}.hero .who{margin-top:.6rem}.hero .hint,.scrollcue{display:none}.hero .copy p{margin-bottom:.2rem}.tools{bottom:1.25rem}}
 .nogl .hero canvas{display:none}
 .nogl .hero{background:#0d1015 url(images/nes-exploded-dark.jpg) right center/contain no-repeat}
 </style>
@@ -101,15 +121,18 @@ button{font:inherit}
 .explode{height:320vh;position:relative;background:#0d1015}
 .explode .stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(90% 80% at 65% 45%,#1a212c,#0d1015 70%)}
 .explode canvas{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
-.explode .copy{position:absolute;left:var(--gut);top:clamp(84px,14vh,140px);max-width:min(440px,88vw);z-index:2}
+.explode .copy{position:absolute;left:var(--gut);top:clamp(5.25rem,14vh,8.75rem);max-width:min(27.5rem,34vw);z-index:2}
 .explode .copy p{color:#c9d0d9}
 .labels{position:absolute;inset:0;pointer-events:none;z-index:2}
-.labels div{position:absolute;left:0;top:0;font-size:14px;line-height:22px;white-space:nowrap;color:var(--ink);opacity:0;background:#0d1015c7;padding:0 7px;border-radius:5px}
+.labels div{position:absolute;left:0;top:0;font-size:0.875rem;line-height:1.375rem;white-space:nowrap;color:var(--ink);opacity:0;background:#0d1015c7;padding:0 0.4375rem;border-radius:5px}
 .labels g{opacity:0}
-.progress{position:absolute;left:var(--gut);right:var(--gut);bottom:28px;height:2px;background:var(--line);z-index:2}
+.progress{position:absolute;left:var(--gut);right:var(--gut);bottom:1.75rem;height:2px;background:var(--line);z-index:2}
 .progress i{display:block;height:100%;width:0;background:var(--blue)}
-.step{position:absolute;left:var(--gut);bottom:44px;font-size:14px;color:var(--mute);z-index:2}
-@media (max-width:760px){.labels div{font-size:12px}.explode .copy p:not(.meta){display:none}}
+.step{position:absolute;left:var(--gut);bottom:2.75rem;font-size:0.875rem;color:var(--mute);z-index:2}
+@media (max-width:600px){.labels div{font-size:.75rem}}
+@media (max-aspect-ratio:11/10){.explode .copy{top:5.25rem;max-width:min(40rem,88vw)}}
+@media (max-aspect-ratio:11/10) and (max-width:700px){.explode .copy p:not(.meta){display:none}}
+@media (max-height:520px) and (min-aspect-ratio:11/10){.explode .copy{top:4.5rem}.explode .copy p:not(.meta){display:none}}
 </style>
 <section class="explode" id="nes" aria-label="NES controller exploded view">
   <div class="stage">
@@ -127,21 +150,21 @@ button{font:inherit}
 
 <!-- ============ NES: real renders, parts, drawings ============ -->
 <style>
-.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.75rem,5vw,4.5rem);align-items:center}
 .plate{background:#0d1015;border-radius:18px;overflow:hidden}
-.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
-.parts figure{margin:0;background:#fff;border-radius:12px;padding:12px;transition:transform .25s}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.875rem;margin-top:1.75rem}
+.parts figure{margin:0;background:#fff;border-radius:12px;padding:0.75rem;transition:transform .25s}
 .parts figure:hover{transform:translateY(-4px) rotate(-1deg)}
 .parts img{aspect-ratio:4/3;object-fit:contain;width:100%}
-.parts figcaption{font-size:14px;color:var(--dmute);margin-top:4px}
-.drawings{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:clamp(64px,8vw,110px);align-items:start}
+.parts figcaption{font-size:0.875rem;color:var(--dmute);margin-top:0.25rem}
+.drawings{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(1.75rem,5vw,4rem);margin-top:clamp(4rem,8vw,6.875rem);align-items:start}
 .fan{position:relative;aspect-ratio:4/3}
 .fan img{position:absolute;width:78%;background:#fff;box-shadow:0 20px 50px #0002;border-radius:4px;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .fan img:first-child{left:0;top:4%;transform:rotate(-5deg)}
 .fan img:last-child{right:0;top:14%;transform:rotate(3deg)}
 .fan:hover img:first-child{transform:rotate(-8deg) translate(-4%,-2%)}
 .fan:hover img:last-child{transform:rotate(5deg) translate(4%,3%)}
-.duo figure{margin:0 0 26px}
+.duo figure{margin:0 0 1.625rem}
 .duo img{border-radius:10px;background:#fff}
 @media (max-width:860px){.split,.drawings{grid-template-columns:1fr}.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -179,17 +202,19 @@ button{font:inherit}
 .build{height:300vh;position:relative;background:#0d1015}
 .build .stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(80% 70% at 62% 55%,#1c232e,#0d1015 70%)}
 .build canvas{position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
-.build .copy{position:absolute;left:var(--gut);bottom:clamp(40px,10vh,110px);max-width:min(430px,88vw);z-index:2}
-.count{font-size:clamp(54px,8vw,96px);font-weight:300;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
-.count small{font-size:.32em;color:var(--mute);margin-left:8px}
-@media (max-width:760px){.build .copy{bottom:auto;top:80px}.build .copy p:not(.meta){display:none}}
+.build .copy{position:absolute;left:var(--gut);bottom:clamp(2.5rem,10vh,6.875rem);max-width:min(27rem,36vw);z-index:2}
+.count{font-size:clamp(3.375rem,8vw,6rem);font-weight:300;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
+.count small{font-size:.32em;color:var(--mute);margin-left:0.5rem}
+@media (max-aspect-ratio:11/10){.build .copy{bottom:auto;top:5rem;max-width:min(40rem,88vw)}.build .copy .meta{margin-bottom:.5em}}
+@media (max-aspect-ratio:11/10) and (max-width:700px){.build .copy p:not(.meta){display:none}.count{font-size:3rem}.build h2{margin-top:.25rem!important;font-size:1.9rem}}
+@media (max-height:520px) and (min-aspect-ratio:11/10){.build .copy{bottom:1.5rem}.build .copy p:not(.meta){display:none}.count{font-size:3rem}}
 </style>
 <section class="build" id="temple" aria-label="LEGO temple build">
   <div class="stage">
     <canvas id="temple-canvas" aria-hidden="true"></canvas>
     <div class="copy">
       <div class="count"><span id="brick-n">0</span><small>of 201 bricks</small></div>
-      <h2 style="margin-top:14px">LEGO <b>Taylorsville Temple</b></h2>
+      <h2 style="margin-top:0.875rem">LEGO <b>Taylorsville Temple</b></h2>
       <p class="meta">Original set design, fall 2026 · 201-brick assembly in Onshape</p>
       <p>I worked from photos of the real temple and turned its spire, roofs and windows into standard bricks. Scroll to build my Onshape model, brick by brick. Drag sideways to turn it.</p>
     </div>
@@ -197,10 +222,10 @@ button{font:inherit}
 </section>
 
 <style>
-.trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:28px}
+.trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.125rem;margin-top:1.75rem}
 .trio figure{margin:0}
 .trio img{border-radius:12px;width:100%;aspect-ratio:1/1;object-fit:cover}
-.config{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,56px);align-items:center}
+.config{margin-top:clamp(3rem,6vw,5rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:center}
 .config img{border-radius:10px;background:#fff;box-shadow:0 14px 40px #0001}
 @media (max-width:860px){.config{grid-template-columns:1fr}}
 </style>
@@ -214,11 +239,11 @@ button{font:inherit}
       </div>
       <div class="trio">
         <figure><img src="images/temple-photo.jpg" alt="Photo of the Taylorsville Utah Temple" loading="lazy"><figcaption class="cap">The real temple</figcaption></figure>
-        <figure class="plate"><img src="images/temple-dark.jpg" alt="Rendered brick model of the temple" loading="lazy" style="border-radius:0"><figcaption class="cap" style="padding:0 12px 10px">My model</figcaption></figure>
+        <figure class="plate"><img src="images/temple-dark.jpg" alt="Rendered brick model of the temple" loading="lazy" style="border-radius:0"><figcaption class="cap" style="padding:0 0.75rem 0.625rem">My model</figcaption></figure>
       </div>
     </div>
     <div class="config">
-      <div><h3>One part, many bricks</h3><p class="cap" style="font-size:16px">The same Onshape part set to a 2 × 6 green plate, a 2 × 4 tan brick and a 1 × 4 plate with no studs.</p></div>
+      <div><h3>One part, many bricks</h3><p class="cap" style="font-size:1rem">The same Onshape part set to a 2 × 6 green plate, a 2 × 4 tan brick and a 1 × 4 plate with no studs.</p></div>
       <img src="images/temple-config.jpg" alt="Three configurations of one Onshape brick part" loading="lazy">
     </div>
   </div>
@@ -227,23 +252,23 @@ button{font:inherit}
 <!-- ============ NERF JOLT ============ -->
 <style>
 .jolt{background:radial-gradient(70% 60% at 35% 45%,#18233a,#0d1015 70%)}
-.jstage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center;margin-top:36px}
+.jstage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3.75rem);align-items:center;margin-top:2.25rem}
 .blaster{position:relative;aspect-ratio:1/1;max-height:84vh}
 #jolt-canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y;opacity:0}
 #jolt-canvas:active{cursor:grabbing}
 .live #jolt-canvas{opacity:1}.live #jolt-img{visibility:hidden}
 .blaster img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 30px 40px #0008);transition:transform .12s}
-.apart{display:grid;gap:8px;margin-top:22px;font-size:15px;color:var(--mute)}
-.apart input{width:100%;height:44px;margin:0;accent-color:var(--blue);cursor:pointer}
-.hot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:0;background:var(--blue);color:#0d1015;font-weight:600;font-size:15px;cursor:pointer;box-shadow:0 0 0 0 #7fadf088;animation:ping 2.4s infinite}
+.apart{display:grid;gap:0.5rem;margin-top:1.375rem;font-size:0.9375rem;color:var(--mute)}
+.apart input{width:100%;height:2.75rem;margin:0;accent-color:var(--blue);cursor:pointer}
+.hot{position:absolute;width:2.125rem;height:2.125rem;margin:-1.0625rem 0 0 -1.0625rem;border-radius:50%;border:0;background:var(--blue);color:#0d1015;font-weight:600;font-size:0.9375rem;cursor:pointer;box-shadow:0 0 0 0 #7fadf088;animation:ping 2.4s infinite}
 .hot.on{background:#fff}
 @keyframes ping{0%{box-shadow:0 0 0 0 #7fadf099}70%{box-shadow:0 0 0 14px #7fadf000}100%{box-shadow:0 0 0 0 #7fadf000}}
 .changes{list-style:none;padding:0;margin:0}
-.changes li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line);transition:color .2s}
-.changes li span{width:28px;height:28px;border-radius:50%;border:1px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-size:14px;font-weight:500}
+.changes li{display:grid;grid-template-columns:2.125rem minmax(0,1fr);gap:0.875rem;padding:0.875rem 0;border-top:1px solid var(--line);transition:color .2s}
+.changes li span{width:1.75rem;height:1.75rem;border-radius:50%;border:1px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-size:0.875rem;font-weight:500}
 .changes li.on{color:var(--blue)}
 .changes li.on span{background:var(--blue);color:#0d1015}
-.fire{margin-top:20px;min-height:46px;padding:0 22px;border-radius:99px;border:0;background:#f07a1c;color:#140a02;font-weight:600;cursor:pointer}
+.fire{margin-top:1.25rem;min-height:2.875rem;padding:0 1.375rem;border-radius:99px;border:0;background:#f07a1c;color:#140a02;font-weight:600;cursor:pointer}
 @media (max-width:860px){.jstage{grid-template-columns:1fr}}
 </style>
 <section class="band jolt" id="jolt" aria-labelledby="jolt-h">
@@ -266,24 +291,25 @@ button{font:inherit}
 </section>
 
 <style>
-.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;margin-top:30px;scrollbar-width:thin}
-.strip figure{flex:0 0 min(300px,78vw);scroll-snap-align:start;margin:0}
+.strip{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:0.375rem 2px 1.125rem;margin-top:1.875rem;scrollbar-width:thin}
+.strip figure{flex:0 0 min(18.75rem,78vw);scroll-snap-align:start;margin:0}
 .strip .frame{aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#f4f4f2;display:grid;place-items:center}
 .strip .frame.dk{background:#11151b}
 .strip img{width:100%;height:100%;object-fit:contain}
-.strip figcaption{margin-top:12px}
+.strip figcaption{margin-top:0.75rem}
 .strip figcaption b{display:block;font-weight:500;color:var(--ink)}
-.strip-nav{display:flex;gap:10px;margin-top:4px}
-.strip-nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:18px}
-.analysis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:clamp(18px,3vw,36px);margin-top:clamp(56px,7vw,100px);align-items:start}
+.strip-nav{display:flex;gap:0.625rem;margin-top:0.25rem}
+.strip-nav button{width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:1.125rem}
+.analysis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:clamp(1.125rem,3vw,2.25rem);margin-top:clamp(3.5rem,7vw,6.25rem);align-items:start}
 .analysis figure{margin:0}
-.analysis .w{background:#fff;border-radius:12px;padding:10px}
+.analysis .w{background:#fff;border-radius:12px;padding:0.625rem}
 .sheets{position:relative;aspect-ratio:1.45}
 .sheets img{position:absolute;width:82%;border-radius:4px;box-shadow:0 18px 40px #0007;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .sheets img:first-child{left:0;top:0;transform:rotate(-3deg)}
 .sheets img:last-child{right:0;bottom:0;transform:rotate(2deg)}
 .sheets:hover img:first-child{transform:rotate(-6deg) translate(-3%,-3%)}
 @media (max-width:900px){.analysis{grid-template-columns:1fr 1fr}.analysis .sheets-wrap{grid-column:1/-1}}
+@media (max-width:560px){.analysis{grid-template-columns:1fr}}
 </style>
 <section class="band" style="background:#0d1015;padding-top:0" aria-labelledby="process-h">
   <div class="wrap">
@@ -295,13 +321,13 @@ button{font:inherit}
     <div class="analysis">
       <div>
         <h3>Analysis and drawings</h3>
-        <p class="cap" style="font-size:16px">I used Onshape's analysis tools, like zebra stripes and interference checks, to find problems and make changes to the model until the final design was right. I then made part and assembly drawings with manufacturing principles in mind.</p>
-        <figure style="margin-top:22px" class="plate"><img src="images/jolt-callout-dark.jpg" alt="Section view showing the plunger and spring inside the grip" loading="lazy"></figure>
+        <p class="cap" style="font-size:1rem">I used Onshape's analysis tools, like zebra stripes and interference checks, to find problems and make changes to the model until the final design was right. I then made part and assembly drawings with manufacturing principles in mind.</p>
+        <figure style="margin-top:1.375rem" class="plate"><img src="images/jolt-callout-dark.jpg" alt="Section view showing the plunger and spring inside the grip" loading="lazy"></figure>
         <p class="cap">Section cut shows the plunger and spring.</p>
       </div>
       <div>
         <figure><div class="w"><img src="images/jolt-zebra.jpg" alt="Zebra stripe analysis on the blaster grip" loading="lazy"></div><figcaption class="cap">Zebra stripes stay smooth across the grip: no kinks you would feel.</figcaption></figure>
-        <figure style="margin-top:22px"><div class="w"><img src="images/jolt-interference.jpg" alt="Interference check highlighting the spring and O-ring" loading="lazy"></div><figcaption class="cap">Only the squeezed spring and O-ring overlap, as intended.</figcaption></figure>
+        <figure style="margin-top:1.375rem"><div class="w"><img src="images/jolt-interference.jpg" alt="Interference check highlighting the spring and O-ring" loading="lazy"></div><figcaption class="cap">Only the squeezed spring and O-ring overlap, as intended.</figcaption></figure>
       </div>
       <div class="sheets-wrap">
         <div class="sheets">
@@ -317,13 +343,13 @@ button{font:inherit}
 <!-- ============ DRONE ============ -->
 <style>
 .drone{overflow:hidden}
-.drone .fly{position:relative;height:clamp(260px,42vw,560px);margin-top:10px}
+.drone .fly{position:relative;height:clamp(16.25rem,42vw,35rem);margin-top:0.625rem}
 .drone .fly img{position:absolute;will-change:transform}
-.drone #d1{width:min(1100px,96%);left:2%;top:6%}
-.drone #d2{width:min(520px,46%);right:0;bottom:0;opacity:.95}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:30px}
-.facts div{border-top:2px solid var(--dblue);padding-top:14px}
-.facts b{display:block;font-weight:500;margin-bottom:4px}
+.drone #d1{width:min(68.75rem,96%);left:2%;top:6%}
+.drone #d2{width:min(32.5rem,46%);right:0;bottom:0;opacity:.95}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.125rem,3vw,2.5rem);margin-top:1.875rem}
+.facts div{border-top:2px solid var(--dblue);padding-top:0.875rem}
+.facts b{display:block;font-weight:500;margin-bottom:0.25rem}
 @media (max-width:760px){.facts{grid-template-columns:1fr}}
 </style>
 <section class="band light drone" id="drone" aria-labelledby="drone-h">
@@ -345,19 +371,19 @@ button{font:inherit}
 <!-- ============ RC PLANE ============ -->
 <style>
 .plane{--mute:#c9d8f0;--blue:#ffb27a;background:#1f4f94 repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 48px);background-image:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 48px),repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 48px);overflow:hidden}
-.plane .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(20px,4vw,56px);align-items:center}
-.plane .sky{position:relative;height:clamp(420px,56vw,800px)}
+.plane .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(1.25rem,4vw,3.5rem);align-items:center}
+.plane .sky{position:relative;height:clamp(26.25rem,56vw,50rem)}
 .plane .sky img{position:absolute;height:104%;width:auto;max-width:none;left:50%;top:50%;transform:translate(-50%,-50%) rotate(38deg);filter:drop-shadow(-26px 38px 22px #0a1f4470);will-change:transform}
-.plane .shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:clamp(28px,4vw,56px);align-items:start}
+.plane .shots{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.125rem,3vw,2.5rem);margin-top:clamp(1.75rem,4vw,3.5rem);align-items:start}
 .plane figure{margin:0}
 .plane .shot{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/1.12}
 .plane .shot img{width:100%;height:100%;object-fit:cover;display:block}
-.plane .tag{position:absolute;display:flex;align-items:center;gap:8px;transform:translate(-6px,-50%);font-size:14px;line-height:1.2;color:#fff;white-space:nowrap}
-.plane .tag::before{content:"";width:12px;height:12px;border-radius:50%;background:#ff7a2f;border:2px solid #fff;flex:none}
-.plane .tag span{background:#0d1015d9;padding:4px 9px;border-radius:6px}
-.plane .cap{font-size:16px}
+.plane .tag{position:absolute;display:flex;align-items:center;gap:0.5rem;transform:translate(-6px,-50%);font-size:0.875rem;line-height:1.2;color:#fff;white-space:nowrap}
+.plane .tag::before{content:"";width:0.75rem;height:0.75rem;border-radius:50%;background:#ff7a2f;border:2px solid #fff;flex:none}
+.plane .tag span{background:#0d1015d9;padding:0.25rem 0.5625rem;border-radius:6px}
+.plane .cap{font-size:1rem}
 .plane .cap b{display:block;font-weight:500;color:var(--ink);margin-bottom:2px}
-@media (max-width:760px){.plane .top,.plane .shots{grid-template-columns:1fr}.plane .sky{height:112vw}}
+@media (max-width:760px){.plane .top,.plane .shots{grid-template-columns:1fr}.plane .sky{height:112vw}.plane .sky img{height:94%}}
 </style>
 <section class="band plane" id="plane" aria-labelledby="plane-h">
   <div class="wrap">
@@ -383,30 +409,30 @@ button{font:inherit}
 
 <!-- ============ MORE WORK ============ -->
 <style>
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:2.125rem}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.cards{grid-template-columns:1fr}}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:1.375rem;display:flex;flex-direction:column;gap:0.5rem;transition:border-color .2s,transform .2s}
 .card:hover{border-color:#3a4656;transform:translateY(-3px)}
-.card img{border-radius:10px;background:#fff;aspect-ratio:16/10;object-fit:contain;margin-bottom:8px}
-.card .k{font-size:14px;color:var(--mute)}
-.card p{font-size:16px;margin:0}
-.big{font-size:56px;font-weight:300;color:var(--blue);line-height:1}
-.visit{color:var(--blue);font-size:16px}
-.card.feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px clamp(22px,3vw,40px);padding:clamp(18px,2.4vw,30px);align-items:start}
+.card img{border-radius:10px;background:#fff;aspect-ratio:16/10;object-fit:contain;margin-bottom:0.5rem}
+.card .k{font-size:0.875rem;color:var(--mute)}
+.card p{font-size:1rem;margin:0}
+.big{font-size:3.5rem;font-weight:300;color:var(--blue);line-height:1}
+.visit{color:var(--blue);font-size:1rem}
+.card.feature{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1.5rem clamp(1.375rem,3vw,2.5rem);padding:clamp(1.125rem,2.4vw,1.875rem);align-items:start}
 .browser{display:block;border-radius:12px;border:1px solid #3a4350;overflow:hidden;background:#0b0e12;color:var(--mute);text-decoration:none}
-.browser i{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);font-style:normal;font-size:14px}
-.browser i b{width:10px;height:10px;border-radius:50%;background:#3a4350}
-.browser i span{margin-left:10px}
+.browser i{display:flex;align-items:center;gap:0.375rem;padding:0.625rem 0.875rem;border-bottom:1px solid var(--line);font-style:normal;font-size:0.875rem}
+.browser i b{width:0.625rem;height:0.625rem;border-radius:50%;background:#3a4350}
+.browser i span{margin-left:0.625rem}
 .card .browser img{display:block;width:100%;border-radius:0;margin:0;aspect-ratio:88/53;object-fit:cover}
-.about{display:flex;flex-direction:column;gap:10px;align-self:center}
-.about h3{font-size:clamp(22px,2.2vw,28px)}
-.about ul{margin:4px 0 6px;padding-left:1.1em;font-size:16px;line-height:1.55}
+.about{display:flex;flex-direction:column;gap:0.625rem;align-self:center}
+.about h3{font-size:clamp(1.375rem,2.2vw,1.75rem)}
+.about ul{margin:0.25rem 0 0.375rem;padding-left:1.1em;font-size:1rem;line-height:1.55}
 .about li::marker{color:var(--blue)}
-.views{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.views{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .views figure{margin:0}
 .card .views img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#fbfbf6;margin:0}
-.views figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.views figcaption{font-size:0.875rem;color:var(--mute);margin-top:0.5rem}
 @media (max-width:860px){.card.feature{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.views{grid-template-columns:1fr}}
 </style>
@@ -420,10 +446,10 @@ button{font:inherit}
 
 <!-- ============ EXPERIENCE ============ -->
 <style>
-.xp{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 40px;padding:22px 0;border-top:1px solid var(--line)}
-.xp .d{color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums;padding-top:3px}
-.xp p{margin:4px 0 0;color:#c9d0d9}
-.xp .o{color:var(--mute);font-size:15px}
+.xp{display:grid;grid-template-columns:12.5rem minmax(0,1fr);gap:0.25rem 2.5rem;padding:1.375rem 0;border-top:1px solid var(--line)}
+.xp .d{color:var(--mute);font-size:0.9375rem;font-variant-numeric:tabular-nums;padding-top:3px}
+.xp p{margin:0.25rem 0 0;color:#c9d0d9}
+.xp .o{color:var(--mute);font-size:0.9375rem}
 @media (max-width:700px){.xp{grid-template-columns:1fr}}
 </style>
 <section class="band" id="experience" style="background:var(--bg2)" aria-labelledby="xp-h">
@@ -436,15 +462,15 @@ button{font:inherit}
 
 <!-- ============ CONTACT: title block ============ -->
 <style>
-footer{background:#0d1015;padding:clamp(64px,9vw,120px) var(--gut) 60px}
-.tb{display:grid;grid-template-columns:2fr 2fr 1.2fr 1fr;border:1.5px solid #4a5563;margin-top:34px}
-.tb div{padding:14px 16px;border-right:1px solid #4a5563;border-bottom:1px solid #4a5563;min-height:78px}
+footer{background:#0d1015;padding:clamp(4rem,9vw,7.5rem) var(--gut) 3.75rem}
+.tb{display:grid;grid-template-columns:2fr 2fr 1.2fr 1fr;border:1.5px solid #4a5563;margin-top:2.125rem}
+.tb div{padding:0.875rem 1rem;border-right:1px solid #4a5563;border-bottom:1px solid #4a5563;min-height:4.875rem}
 .tb div:nth-child(4n){border-right:0}
 .tb div:nth-last-child(-n+4){border-bottom:0}
-.tb small{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
-.tb b{font-weight:500;font-size:17px;word-break:break-word}
-.tb .nm b{font-size:28px;font-weight:300;color:var(--blue)}
-@media (max-width:700px){.tb{grid-template-columns:1fr 1fr}.tb div{border-right:1px solid #4a5563!important;border-bottom:1px solid #4a5563!important}.tb div:nth-child(2n){border-right:0!important}.tb div:nth-last-child(-n+2){border-bottom:0!important}}
+.tb small{display:block;font-size:0.8125rem;color:var(--mute);margin-bottom:0.25rem}
+.tb b{font-weight:500;font-size:1.0625rem;overflow-wrap:anywhere}
+.tb .nm b{font-size:1.75rem;font-weight:300;color:var(--blue)}
+@media (max-width:700px){.tb{grid-template-columns:1fr 1fr}.tb div{border-right:1px solid #4a5563!important;border-bottom:1px solid #4a5563!important}.tb div:nth-child(2n){border-right:0!important}.tb div:nth-last-child(-n+2){border-bottom:0!important}.tb div:nth-child(-n+2){grid-column:1/-1;border-right:0!important;min-height:0}}
 </style>
 <footer id="contact" aria-labelledby="c-h">
   <div class="wrap">
@@ -463,7 +489,7 @@ footer{background:#0d1015;padding:clamp(64px,9vw,120px) var(--gut) 60px}
   </div>
 </footer>
 
-<script src="content.js?v=20261224"></script>
-<script type="module" src="app.js?v=20261224"></script>
+<script src="content.js?v=20261225"></script>
+<script type="module" src="app.js?v=20261225"></script>
 </body>
 </html>

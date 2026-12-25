@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import * as CANNON from './vendor/cannon-es.js';
-import * as MD from './models.js?v=20261224';
+import * as MD from './models.js?v=20261225';
 
 const $ = (id) => document.getElementById(id);
 const S = window.SITE || {};
@@ -49,6 +49,18 @@ $('strip').innerHTML = (S.process || []).map((p) => `<figure><div class="frame${
   const pick = (i) => document.querySelectorAll('.hot,.changes li').forEach((el) => el.classList.toggle('on', el.dataset.i === String(i)));
   bl.querySelectorAll('.hot').forEach((b) => { b.onclick = () => pick(b.dataset.i); b.onmouseenter = () => pick(b.dataset.i); });
   $('changes').querySelectorAll('li').forEach((li) => { li.onmouseenter = () => pick(li.dataset.i); });
+}
+
+/* Menu button on small screens, solid bar once you scroll */
+{
+  const nav = document.querySelector('.nav'), menu = $('menu');
+  const open = (v) => { nav.classList.toggle('open', v); menu.setAttribute('aria-expanded', v); menu.textContent = v ? 'Close' : 'Menu'; };
+  menu.onclick = () => open(!nav.classList.contains('open'));
+  nav.querySelector('.links').addEventListener('click', (e) => { if (e.target.closest('a')) open(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); menu.focus(); } });
+  document.addEventListener('pointerdown', (e) => { if (!nav.contains(e.target)) open(false); });
+  const solid = () => nav.classList.toggle('solid', scrollY > innerHeight * 0.6);
+  addEventListener('scroll', solid, { passive: true }); solid();
 }
 
 /* Nav highlight */
@@ -146,6 +158,13 @@ function fitCanvas(canvas, renderer, camera) {
   camera.aspect = w / h; camera.updateProjectionMatrix();
   return true;
 }
+const remScale = () => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+/* On tall screens the text sits on top, so move the 3D scene into the space below it. */
+function sitBelow(camera, canvas, copy, padBottom, shiftX = 0) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, top = copy.offsetTop + copy.offsetHeight;
+  camera.setViewOffset(w, h, w * shiftX, -(top - padBottom) / 2, w, h);
+  return (h - top - padBottom) / h; // share of the height that is free
+}
 function watchVisible(el, cb) {
   const visObs = new IntersectionObserver((es) => es.forEach((e) => cb(e.isIntersecting)), { rootMargin: '100px' });
   visObs.observe(el);
@@ -202,9 +221,12 @@ function playground() {
   const ray = new THREE.Raycaster();
   const plane0 = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const hitFloor = (nx, ny, y = 0) => { ray.setFromCamera(new THREE.Vector2(nx, ny), camera); const p = new THREE.Vector3(); plane0.constant = -y; return ray.ray.intersectPlane(plane0, p) ? p : null; };
+  const titleWidth = (copy) => Math.max(...[...copy.querySelectorAll('h1 span, h1 b')].map((s) => { const g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect().width; }));
   function buildWalls() {
     walls.forEach((w) => world.removeBody(w)); walls.length = 0;
-    const bl = hitFloor(-1, -1), tl = hitFloor(-1, 0.75);
+    const copy = canvas.parentElement.querySelector('.copy'), H0 = canvas.clientHeight;
+    const back = camera.aspect > 1.1 ? 0.75 : 1 - 2 * Math.min(0.6, (copy.offsetTop + copy.offsetHeight + 64) / H0); // keep parts off the text
+    const bl = hitFloor(-1, -1), tl = hitFloor(-1, back);
     if (!bl || !tl) return;
     bounds.x = Math.abs(bl.x) * 0.96; bounds.zMax = bl.z - 0.5; bounds.zMin = tl.z;
     const H = 40, T = 2;
@@ -212,6 +234,10 @@ function playground() {
     const cz = (bounds.zMin + bounds.zMax) / 2, hz = (bounds.zMax - bounds.zMin) / 2;
     add(T, hz + T, -bounds.x - T, cz); add(T, hz + T, bounds.x + T, cz);
     add(bounds.x + T, T, 0, bounds.zMin - T); add(bounds.x + T, T, 0, bounds.zMax + T);
+    if (camera.aspect > 1.1) { // side-by-side layout: a hidden block keeps parts off the title
+      const W0 = canvas.clientWidth, c = hitFloor(((copy.querySelector('h1').offsetLeft + copy.offsetLeft + titleWidth(copy) + 16) / W0) * 2 - 1, 1 - 2 * ((copy.offsetTop - 10) / H0));
+      if (c && c.x > -bounds.x) add((c.x + bounds.x) / 2, Math.max(1, (bounds.zMax - c.z) / 2), (c.x - bounds.x) / 2, (bounds.zMax + c.z) / 2);
+    }
   }
 
   const items = []; // {mesh, body}
@@ -406,6 +432,7 @@ function nesExplode() {
 
   const resize = () => fitCanvas(canvas, renderer, camera);
   const nesRO = new ResizeObserver(resize); nesRO.observe(canvas); resize();
+  const copyEl = section.querySelector('.copy');
   const bar = $('nes-bar'), step = $('nes-step');
   const steps = ['Scroll to take it apart. Drag sideways to spin it.', 'The housing lifts off its screws.', 'Every part, layer by layer.'];
   const v = new THREE.Vector3();
@@ -422,6 +449,7 @@ function nesExplode() {
       const az = -0.35 + e * 0.75 + yaw + (reduced ? 0 : Math.sin(performance.now() / 4000) * 0.04);
       const pol = THREE.MathUtils.lerp(0.66, 1.15, e), rad = THREE.MathUtils.lerp(33, 52, e) * (camera.aspect < 0.8 ? THREE.MathUtils.lerp(2.1, 1.5, e) : 1);
       const wide = camera.aspect > 1.1;
+      if (wide) camera.clearViewOffset(); else sitBelow(camera, canvas, copyEl, 70, canvas.clientWidth < 600 ? 0.13 * e : 0);
       const tx = wide ? -5 : 0, ty = THREE.MathUtils.lerp(0, 3.9, e) + (wide ? 0 : -2 * (1 - e));
       camera.position.set(tx + rad * Math.sin(pol) * Math.sin(az), ty + rad * Math.cos(pol), rad * Math.sin(pol) * Math.cos(az));
       camera.lookAt(tx, ty, 0);
@@ -432,13 +460,14 @@ function nesExplode() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       const show = clamp((e - 0.5) / 0.3);
       const pts = anchors.map((a, i) => { root.localToWorld(v.copy(a.c).addScaledVector(a.p.ex, e)).project(camera); root.localToWorld(v2.copy(a.r).addScaledVector(a.p.ex, e)).project(camera); return { i, x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, rx: (v2.x * 0.5 + 0.5) * w }; });
-      const colX = Math.min(w - (w < 600 ? 140 : 200), Math.max(...pts.map((q) => Math.max(q.x, q.rx))) + (w < 600 ? 14 : 36));
+      const R = remScale();
+      const colX = Math.min(w - (w < 600 ? 140 : 200) * R, Math.max(...pts.map((q) => Math.max(q.x, q.rx))) + (w < 600 ? 14 : 36) * R);
       const sorted = [...pts].sort((a, b) => a.y - b.y);
-      const gapMin = w < 600 ? 20 : 26;
+      const gapMin = (w < 600 ? 20 : 26) * R;
       sorted.forEach((q, k) => { q.ly = k ? Math.max(q.y, sorted[k - 1].ly + gapMin) : q.y; });
       pts.forEach((q) => {
         const el = labelEls[q.i], g = lines[q.i];
-        el.style.transform = `translate(${colX + 8}px, ${q.ly - 11}px)`;
+        el.style.transform = `translate(${colX + 8}px, ${q.ly - 11 * R}px)`;
         el.style.opacity = show;
         g.style.opacity = show;
         const ln = g.firstChild, dot = g.lastChild;
@@ -454,6 +483,7 @@ function nesExplode() {
 /* ================= 3. Temple, brick by brick ================= */
 function templeBuild() {
   const section = $('temple'), canvas = $('temple-canvas');
+  const copyEl = section.querySelector('.copy');
   const renderer = makeRenderer(canvas); renderer.toneMappingExposure = 0.62;
   const scene = new THREE.Scene();
   scene.environment = envFor(renderer);
@@ -515,10 +545,11 @@ function templeBuild() {
       if (dragX === null) { yawV *= 0.94; yaw += yawV; }
       const az = 0.7 - p * 1.1 + yaw + (reduced ? 0 : performance.now() / 30000);
       const wide = camera.aspect > 1.1;
-      const rad = wide ? 50 : 44 / Math.max(0.42, camera.aspect), lookY = wide ? 8.6 : 10.5;
+      const free = wide ? 1 : sitBelow(camera, canvas, copyEl, 20);
+      const rad = wide ? 50 : Math.max(44 / Math.max(0.42, camera.aspect), 50 / Math.max(0.4, free)), lookY = wide ? 8.6 : 10.5;
       camera.position.set(rad * Math.sin(az) * 0.85, lookY + 16, rad * Math.cos(az) * 0.85);
       camera.lookAt(0, lookY - 0.5, 0);
-      if (wide) camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, -canvas.clientWidth * 0.17, 0, canvas.clientWidth, canvas.clientHeight); else camera.clearViewOffset(); // sit to the right of the text
+      if (wide) camera.setViewOffset(canvas.clientWidth, canvas.clientHeight, -canvas.clientWidth * 0.18, 0, canvas.clientWidth, canvas.clientHeight); // sit to the right of the text
       scene.fog.near = rad * 0.9; scene.fog.far = rad * 2.2;
       renderer.render(scene, camera);
     },
